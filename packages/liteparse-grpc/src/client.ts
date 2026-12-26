@@ -45,6 +45,11 @@ async function getBufAndConfig(
   return { buf, conf };
 }
 
+function reportFailure(error: unknown): void {
+  console.error(error);
+  process.exitCode = 1;
+}
+
 async function runClient(
   action: "parse" | "is-complex" | "screenshot",
   file: string,
@@ -67,7 +72,7 @@ async function runClient(
       );
       client.parse({ config: conf, file: buf }, (err, response) => {
         if (err) {
-          console.error(`An error occurred: ${err.message}`);
+          reportFailure(`An error occurred: ${err.message}`);
           return;
         }
         if (parseOptions.json) {
@@ -86,7 +91,7 @@ async function runClient(
       );
       client.isComplex({ config: conf, file: buf }, (err, response) => {
         if (err) {
-          console.error(`An error occurred: ${err.message}`);
+          reportFailure(`An error occurred: ${err.message}`);
           return;
         }
         console.log(JSON.stringify(response.complexity, undefined, 2));
@@ -101,7 +106,7 @@ async function runClient(
       );
       client.screenshot({ config: conf, file: buf }, (err, response) => {
         if (err) {
-          console.error(`An error occurred: ${err.message}`);
+          reportFailure(`An error occurred: ${err.message}`);
           return;
         }
         const destDir = screenshotOptions.destDir ?? "imgs/";
@@ -208,4 +213,4 @@ Run liteparse-client --help to show this help message again.
   );
 }
 
-main().catch(console.error);
+main().catch(reportFailure);
