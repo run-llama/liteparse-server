@@ -39,8 +39,9 @@ async function getBufAndConfig(
     emitWordBoxes: false,
   };
   if (configFile) {
-    const content = await fs.readFile(file, { encoding: "utf-8" });
-    conf = JSON.parse(content);
+    const content = await fs.readFile(configFile, { encoding: "utf-8" });
+    const overrides: Partial<LiteParseConfig> = JSON.parse(content);
+    conf = { ...conf, ...overrides };
   }
   return { buf, conf };
 }
